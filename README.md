@@ -46,7 +46,7 @@ src/main/resources/prezenty/
 - Wnioski (`Prezent`) wstawiają tylko reguły. Nie ma żadnych gotowych faktów z prezentami ani `query`.
 - W części `then` nie ma `if`. Wszystkie decyzje są w `when`.
 
-Ciekawsze miejsca ze schematu:
+Ciekawe miejsca ze schematu:
 - **mama, która nie interesuje się sportem**: pytanie wielokrotnego wyboru (checkboxy). Można dostać dwa wnioski naraz, np. Holiday 4-Pack i figurkę Bernie Brewer.
 - **teściowa, "lepiej myśl dalej"**: przejście do tego samego pytania co przy mamie.
 - **młodsza siostra, "ciągle to rozpamiętujesz?"**: na schemacie jest strzałka wstecz, więc reguła usuwa odpowiedzi i pytanie o rozpieszczanie pada jeszcze raz.
