@@ -1,0 +1,287 @@
+package prezenty;
+
+dialect "mvel"
+
+// ---------------- mezczyzna ----------------
+
+rule "Pytanie - dlaczego kupujesz mu prezent"
+    when
+        Odpowiedz( pytanie == "plec", wartosc == "Mężczyzna" )
+        not Odpowiedz( pytanie == "kim_jest" )
+    then
+        insert(new Pytanie("kim_jest",
+            "To będzie trudne. Faceci nie kupują prezentów innym facetom. Dlaczego kupujesz mu prezent?",
+            ["Tata", "Brat", "Szalony wujek Charlie", "Współpracownik", "Teść"],
+            TypPytania.JEDNOKROTNY));
+end
+
+// ---------------- tata ----------------
+
+rule "Pytanie - co tata dostal w zeszlym roku"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Tata" )
+        not Odpowiedz( pytanie == "tata_zeszly_rok" )
+    then
+        insert(new Pytanie("tata_zeszly_rok",
+            "Co kupiłeś mu na zeszłe święta?",
+            ["Krawat", "Elektronarzędzia", "Kubek z napisem „Najlepszy Tata na Świecie”", "Nowy grill"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Pytanie - ile krawatow"
+    when
+        Odpowiedz( pytanie == "tata_zeszly_rok", wartosc == "Krawat" )
+        not OdpowiedzLiczbowa( pytanie == "ile_krawatow" )
+    then
+        insert(new Pytanie("ile_krawatow",
+            "Ale oryginalnie… Ile krawatów ma teraz?",
+            null, TypPytania.LICZBOWY));
+end
+
+rule "Prezent - tata ma ponad 75 krawatow"
+    when
+        OdpowiedzLiczbowa( pytanie == "ile_krawatow", wartosc > 75 )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Chyba w tym roku możesz odpuścić krawaty. Może tym razem prezent, który nie wyląduje na dnie szafy? Na przykład Holiday 4-Pack."));
+end
+
+rule "Prezent - tata ma od 31 do 75 krawatow"
+    when
+        OdpowiedzLiczbowa( pytanie == "ile_krawatow", wartosc > 30, wartosc <= 75 )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Wiem, że martwisz się, że tacie przyda się kolejny krawat, ale skoro przez cały miesiąc może nie założyć dwa razy tego samego, to chyba da radę. W tym roku postawmy na Holiday 4-Pack."));
+end
+
+rule "Prezent - tata ma najwyzej 30 krawatow"
+    when
+        OdpowiedzLiczbowa( pytanie == "ile_krawatow", wartosc <= 30 )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Szafa jeszcze to wytrzyma, ale tata pewnie i tak ucieszy się bardziej z czegoś innego niż kolejny krawat. Weź Holiday 4-Pack."));
+end
+
+rule "Pytanie - czy tata to zlota raczka"
+    when
+        Odpowiedz( pytanie == "tata_zeszly_rok", wartosc == "Elektronarzędzia" )
+        not Odpowiedz( pytanie == "zlota_raczka" )
+    then
+        insert(new Pytanie("zlota_raczka",
+            "Czyli tata to niezła złota rączka, co?",
+            ["Tak", "Nie, tylko tak mu się wydaje. Jak coś naprawia, to zwykle robi gorzej"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - tata jest zlota raczka"
+    when
+        Odpowiedz( pytanie == "zlota_raczka", wartosc == "Tak" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "W takim razie ma już wszystkie narzędzia, jakich potrzebuje. Kup mu zamiast tego Holiday 4-Pack."));
+end
+
+rule "Prezent - tacie tylko sie wydaje"
+    when
+        Odpowiedz( pytanie == "zlota_raczka", wartosc == "Nie, tylko tak mu się wydaje. Jak coś naprawia, to zwykle robi gorzej" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Przestań go w tym utwierdzać i w tym roku kup mu Holiday 4-Pack."));
+end
+
+rule "Pytanie - czy uzywa kubka"
+    when
+        Odpowiedz( pytanie == "tata_zeszly_rok", wartosc == "Kubek z napisem „Najlepszy Tata na Świecie”" )
+        not Odpowiedz( pytanie == "uzywa_kubka" )
+    then
+        insert(new Pytanie("uzywa_kubka",
+            "A czy on w ogóle używa tego kubka?",
+            ["Tak, i w tym problem. Nosi go wszędzie, to strasznie żenujące",
+                          "Nie, nie wiem po co w ogóle kupuję mu prezenty, skoro ich nie używa"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - tata nosi kubek wszedzie"
+    when
+        Odpowiedz( pytanie == "uzywa_kubka", wartosc == "Tak, i w tym problem. Nosi go wszędzie, to strasznie żenujące" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Zrób tak: „przypadkiem” upuść kubek, a w ramach przeprosin za swoją niezdarność kup mu Holiday 4-Pack."));
+end
+
+rule "Prezent - tata nie uzywa kubka"
+    when
+        Odpowiedz( pytanie == "uzywa_kubka", wartosc == "Nie, nie wiem po co w ogóle kupuję mu prezenty, skoro ich nie używa" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "To kup mu coś, czego naprawdę będzie używał… na przykład Holiday 4-Pack."));
+end
+
+rule "Pytanie - grill i pozar"
+    when
+        Odpowiedz( pytanie == "tata_zeszly_rok", wartosc == "Nowy grill" )
+        not Odpowiedz( pytanie == "grill_pozar" )
+    then
+        insert(new Pytanie("grill_pozar",
+            "Był tak podekscytowany, że od razu go przetestował i prawie puścił dom z dymem?",
+            ["Tak, dokładnie tak było", "Nie… on naprawdę podpalił dom"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - grill"
+    when
+        Odpowiedz( pytanie == "grill_pozar", wartosc in ("Tak, dokładnie tak było", "Nie… on naprawdę podpalił dom") )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Dla bezpieczeństwa reszty rodziny musisz mu kupić prezent, który nie grozi pożarem… na przykład Holiday 4-Pack."));
+end
+
+// ---------------- brat ----------------
+
+rule "Pytanie - starsze czy mlodsze rodzenstwo"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc in ("Brat", "Siostra") )
+        not Odpowiedz( pytanie == "rodzenstwo" )
+    then
+        insert(new Pytanie("rodzenstwo",
+            "Starsze czy młodsze rodzeństwo?",
+            ["Starsze", "Młodsze"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Pytanie - czy dokuczales mlodszemu bratu"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Brat" )
+        Odpowiedz( pytanie == "rodzenstwo", wartosc == "Młodsze" )
+        not Odpowiedz( pytanie == "dokuczales_mu" )
+    then
+        insert(new Pytanie("dokuczales_mu",
+            "Czyli pewnie dokuczałeś mu, jak byliście mali?",
+            ["No pewnie, że tak", "Nie, nigdy!"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - dokuczales bratu"
+    when
+        Odpowiedz( pytanie == "dokuczales_mu", wartosc == "No pewnie, że tak" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Pokaż, jak bardzo dorosłeś, i odkup swoje młodzieńcze winy - kup mu Holiday 4-Pack."));
+end
+
+rule "Prezent - nie dokuczales bratu"
+    when
+        Odpowiedz( pytanie == "dokuczales_mu", wartosc == "Nie, nigdy!" )
+    then
+        insert(new Prezent("Kolejny Holiday 4-Pack",
+            "Jesteś najlepszym starszym bratem na świecie! Pewnie kupiłeś mu już kilka Holiday 4-Packów, to dorzuć następny."));
+end
+
+rule "Pytanie - czy starszy brat ci dokuczal"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Brat" )
+        Odpowiedz( pytanie == "rodzenstwo", wartosc == "Starsze" )
+        not Odpowiedz( pytanie == "dokuczal_tobie" )
+    then
+        insert(new Pytanie("dokuczal_tobie",
+            "Czyli to on pewnie dokuczał tobie, jak byliście mali?",
+            ["Był mistrzem w tarmoszeniu po głowie", "Nie, nigdy!"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - brat mistrz tarmoszenia"
+    when
+        Odpowiedz( pytanie == "dokuczal_tobie", wartosc == "Był mistrzem w tarmoszeniu po głowie" )
+    then
+        insert(new Prezent("Holiday 4-Pack dla niego + 10-Pack dla ciebie",
+            "Zrób tak: kup mu Holiday 4-Pack, a sobie 10-Pack i pasywno-agresywnie pokaż mu swoją nowo nabytą wyższość."));
+end
+
+rule "Prezent - najlepszy starszy brat"
+    when
+        Odpowiedz( pytanie == "dokuczal_tobie", wartosc == "Nie, nigdy!" )
+    then
+        insert(new Prezent("Dwa Holiday 4-Packi",
+            "Masz najlepszego starszego brata na świecie! Kup parę Holiday 4-Packów i spędźcie razem trochę czasu."));
+end
+
+// ---------------- wujek charlie ----------------
+
+rule "Pytanie - kiedy ostatnio widziales wujka"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Szalony wujek Charlie" )
+        not Odpowiedz( pytanie == "ostatnio_wujek" )
+    then
+        insert(new Pytanie("ostatnio_wujek",
+            "Ach tak, szalony wujek Charlie… Kiedy ostatnio go widziałeś?",
+            ["W zeszłe święta - wypił za dużo ajerkoniaku i zasnął na kanapie przy koszykówce",
+                          "Parę tygodni temu na Święcie Dziękczynienia - przejadł się indykiem i zasnął na kanapie przy futbolu",
+                          "W zeszłym tygodniu - wprosił się na noc i zasnął na kanapie przy serialu „Scandal”"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - wujek charlie"
+    when
+        Odpowiedz( pytanie == "ostatnio_wujek" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Kup mu Holiday 4-Pack i wreszcie wyciągnij go ze swojej kanapy!"));
+end
+
+// ---------------- wspolpracownik ----------------
+
+rule "Pytanie - czy to twoj szef"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Współpracownik" )
+        not Odpowiedz( pytanie == "szef" )
+    then
+        insert(new Pytanie("szef",
+            "Czy ta osoba jest twoim szefem?",
+            ["Tak", "Nie"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - kolega z pracy to nie szef"
+    when
+        Odpowiedz( pytanie == "szef", wartosc == "Nie" )
+    then
+        insert(new Prezent("Nic (odłóż na własny Holiday 4-Pack)",
+            "Nie musisz kupować tej osobie prezentu. Pieniądze, które byś wydał, odłóż na swój własny Holiday 4-Pack."));
+end
+
+rule "Pytanie - czy lubisz szefa"
+    when
+        Odpowiedz( pytanie == "szef", wartosc == "Tak" )
+        not Odpowiedz( pytanie == "lubisz_szefa" )
+    then
+        insert(new Pytanie("lubisz_szefa",
+            "Lubisz go?",
+            ["Tak", "Nie"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - lubisz szefa"
+    when
+        Odpowiedz( pytanie == "lubisz_szefa", wartosc == "Tak" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Kup mu Holiday 4-Pack. Czy ktoś powiedział „awans”?"));
+end
+
+rule "Prezent - nie lubisz szefa"
+    when
+        Odpowiedz( pytanie == "lubisz_szefa", wartosc == "Nie" )
+    then
+        insert(new Prezent("Holiday 4-Pack (mecze w dni robocze, w ciągu dnia)",
+            "Kup mu Holiday 4-Pack złożony z czterech meczów w dni robocze w ciągu dnia i ciesz się spokojem, kiedy nie będzie go w biurze."));
+end
+
+// ---------------- tesc ----------------
+
+rule "Prezent - tesc"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Teść" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Spójrz prawdzie w oczy - nigdy nie będziesz wystarczająco dobry dla jego córki. Twoja największa szansa, żeby się zrehabilitować, to kupić mu Holiday 4-Pack."));
+end
