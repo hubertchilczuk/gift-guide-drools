@@ -7,7 +7,7 @@ System regułowy, który na podstawie schematu *"A Man's Guide to Choosing the P
 
 - JDK 11
 - Drools 7.46.0.Final (pobierany przez Mavena)
-- Eclipse IDE for Java Developers (m2e jest w nim domyślnie)
+- Eclipse IDE for Java Developers 2022-06 lub nowszy (z wtyczką m2e, jest w nim domyślnie), projekt importowany jako projekt Maven
 
 Testowane na: Temurin JDK 11.0.33, Drools 7.46.0.Final, Maven 3.9.9 (wrapper w projekcie).
 
