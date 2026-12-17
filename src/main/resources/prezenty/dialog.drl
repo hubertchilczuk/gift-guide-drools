@@ -1,0 +1,61 @@
+package prezenty;
+
+import java.util.List;
+
+global prezenty.Komunikacja gui;
+
+rule "Zadaj pytanie jednokrotnego wyboru"
+    dialect "java"
+    when
+        $p : Pytanie( typ == TypPytania.JEDNOKROTNY )
+        not Prezent()
+    then
+        String odp = gui.pytanieJednokrotne($p.getTresc(), $p.getOdpowiedzi());
+        delete($p);
+        insert(new Odpowiedz($p.getId(), odp));
+end
+
+rule "Zadaj pytanie wielokrotnego wyboru"
+    dialect "java"
+    when
+        $p : Pytanie( typ == TypPytania.WIELOKROTNY )
+        not Prezent()
+    then
+        List<String> wybrane = gui.pytanieWielokrotne($p.getTresc(), $p.getOdpowiedzi());
+        delete($p);
+        for (String w : wybrane) {
+            insert(new Odpowiedz($p.getId(), w));
+        }
+end
+
+rule "Zadaj pytanie liczbowe"
+    dialect "java"
+    when
+        $p : Pytanie( typ == TypPytania.LICZBOWY )
+        not Prezent()
+    then
+        int liczba = gui.pytanieLiczbowe($p.getTresc());
+        delete($p);
+        insert(new OdpowiedzLiczbowa($p.getId(), liczba));
+end
+
+rule "Pokaz prezent"
+    dialect "java"
+    when
+        $p : Prezent()
+    then
+        gui.pokazPrezent($p.getNazwa(), $p.getUzasadnienie());
+end
+
+// ---------------- start ----------------
+
+rule "Pytanie o plec"
+    dialect "mvel"
+    when
+        not Odpowiedz( pytanie == "plec" )
+    then
+        insert(new Pytanie("plec",
+            "Jakiej płci jest osoba, której chcesz kupić prezent?",
+            ["Mężczyzna", "Kobieta"],
+            TypPytania.JEDNOKROTNY));
+end

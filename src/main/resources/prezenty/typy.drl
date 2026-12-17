@@ -1,0 +1,29 @@
+package prezenty;
+
+import java.util.List;
+
+declare enum TypPytania
+    JEDNOKROTNY, WIELOKROTNY, LICZBOWY;
+end
+
+declare Pytanie
+    id : String
+    tresc : String
+    odpowiedzi : List
+    typ : TypPytania
+end
+
+declare Odpowiedz
+    pytanie : String
+    wartosc : String
+end
+
+declare OdpowiedzLiczbowa
+    pytanie : String
+    wartosc : int
+end
+
+declare Prezent
+    nazwa : String
+    uzasadnienie : String
+end
