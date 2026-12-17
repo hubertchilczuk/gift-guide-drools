@@ -1,0 +1,317 @@
+package prezenty;
+
+dialect "mvel"
+
+// ---------------- kobieta ----------------
+
+rule "Pytanie - dlaczego kupujesz jej prezent"
+    when
+        Odpowiedz( pytanie == "plec", wartosc == "Kobieta" )
+        not Odpowiedz( pytanie == "kim_jest" )
+    then
+        insert(new Pytanie("kim_jest",
+            "Nie oszukujmy się, masz kłopot. Dlaczego kupujesz jej prezent?",
+            ["Żona", "Dziewczyna", "Mama", "Teściowa", "Siostra", "Współpracowniczka"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Pytanie - czy jest fanka Brewers (zona, dziewczyna)"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc in ("Żona", "Dziewczyna") )
+        not Odpowiedz( pytanie == "fanka_brewers" )
+    then
+        insert(new Pytanie("fanka_brewers",
+            "Czy jest fanką Brewers?",
+            ["Tak", "Jeszcze nie"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Pytanie - czy jest fanka Brewers (mama)"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Mama" )
+        not Odpowiedz( pytanie == "fanka_brewers" )
+    then
+        insert(new Pytanie("fanka_brewers",
+            "Czy jest fanką Brewers?",
+            ["Tak", "Nie bardzo interesuje się sportem"],
+            TypPytania.JEDNOKROTNY));
+end
+
+// ---------------- zona ----------------
+
+rule "Prezent - zona fanka"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Żona" )
+        Odpowiedz( pytanie == "fanka_brewers", wartosc == "Tak" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Znalazłeś prawdziwą partnerkę na całe życie. Kup jej Holiday 4-Pack w dowód wdzięczności."));
+end
+
+rule "Pytanie - czy myslales o ubraniach"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Żona" )
+        Odpowiedz( pytanie == "fanka_brewers", wartosc == "Jeszcze nie" )
+        not Odpowiedz( pytanie == "ubrania" )
+    then
+        insert(new Pytanie("ubrania",
+            "Szkoda, ale jeszcze się przekona. Myślałeś o tym, żeby kupić jej ubrania?",
+            ["Tak", "Nie"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - zona bez ubran"
+    when
+        Odpowiedz( pytanie == "ubrania", wartosc == "Nie" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Dobra decyzja. Znasz swoje ograniczenia. Kup jej Holiday 4-Pack i spędź kilka najbliższych weekendów przed telewizorem na meczach, zamiast przekopywać galerie handlowe w poszukiwaniu bluzki, którą i tak odda."));
+end
+
+rule "Pytanie - czy znasz jej rozmiar"
+    when
+        Odpowiedz( pytanie == "ubrania", wartosc == "Tak" )
+        not Odpowiedz( pytanie == "rozmiar" )
+    then
+        insert(new Pytanie("rozmiar",
+            "Serio? Powinieneś już wiedzieć, że żadna kobieta nie chce, żeby facet wybierał jej ciuchy. Znasz chociaż jej rozmiar?",
+            ["Jasne. Ja noszę 36, więc ona pewnie jakieś 32", "Nie ma szans"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - zgadujesz rozmiar"
+    when
+        Odpowiedz( pytanie == "rozmiar", wartosc == "Jasne. Ja noszę 36, więc ona pewnie jakieś 32" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Oj chłopie… Po prostu kup jej Holiday 4-Pack. Zaufaj nam, później nam podziękujesz."));
+end
+
+rule "Prezent - nie znasz rozmiaru"
+    when
+        Odpowiedz( pytanie == "rozmiar", wartosc == "Nie ma szans" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Czas zakończyć ten eksperyment i po prostu kupić jej Holiday 4-Pack."));
+end
+
+// ---------------- dziewczyna ----------------
+
+rule "Prezent - dziewczyna fanka"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Dziewczyna" )
+        Odpowiedz( pytanie == "fanka_brewers", wartosc == "Tak" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Brawo, stary! Kup jej Holiday 4-Pack, żeby niczego nie zepsuć."));
+end
+
+rule "Prezent - dziewczyna nie fanka"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Dziewczyna" )
+        Odpowiedz( pytanie == "fanka_brewers", wartosc == "Jeszcze nie" )
+    then
+        insert(new Prezent("Holiday 4-Pack (na pożegnanie)",
+            "Zerwij z nią. Ale najpierw daj jej Holiday 4-Pack, żeby złagodzić cios."));
+end
+
+// ---------------- mama ----------------
+
+rule "Prezent - mama fanka"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Mama" )
+        Odpowiedz( pytanie == "fanka_brewers", wartosc == "Tak" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Najwyraźniej rozum masz po mamie. Zdobądź tytuł „ulubionego dziecka” i kup jej Holiday 4-Pack."));
+end
+
+rule "Pytanie - co jeszcze lubi"
+    when
+        ( Odpowiedz( pytanie == "fanka_brewers", wartosc == "Nie bardzo interesuje się sportem" )
+          or Odpowiedz( pytanie == "tesciowa_dalej", wartosc == "Lepiej myśl dalej… Nadal jest zła, że zepsułeś jej zeszłe święta" ) )
+        not Odpowiedz( pytanie == "co_jeszcze_lubi" )
+    then
+        insert(new Pytanie("co_jeszcze_lubi",
+            "Co jeszcze lubi? (możesz zaznaczyć kilka)",
+            ["Wyjście na cały dzień albo wieczór",
+                          "Czas spędzony z rodziną i przyjaciółmi",
+                          "Dobre jedzenie i picie",
+                          "Kolekcjonowanie ozdób świątecznych"],
+            TypPytania.WIELOKROTNY));
+end
+
+rule "Prezent - wyjscie, rodzina, jedzenie"
+    when
+        exists Odpowiedz( pytanie == "co_jeszcze_lubi",
+                          wartosc in ("Wyjście na cały dzień albo wieczór",
+                                      "Czas spędzony z rodziną i przyjaciółmi",
+                                      "Dobre jedzenie i picie") )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "No, to było proste… Kup jej Holiday 4-Pack. Wszystko to znajdzie na Miller Park."));
+end
+
+rule "Prezent - ozdoby swiateczne"
+    when
+        Odpowiedz( pytanie == "co_jeszcze_lubi", wartosc == "Kolekcjonowanie ozdób świątecznych" )
+    then
+        insert(new Prezent("Holiday 4-Pack + figurka Bernie Brewer",
+            "Idealnie! Do każdej pary Holiday 4-Packów dostajesz gratis figurkę Bernie Brewer."));
+end
+
+// ---------------- tesciowa ----------------
+
+rule "Pytanie - czego chce tesciowa"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Teściowa" )
+        not Odpowiedz( pytanie == "tesciowa_chce" )
+    then
+        insert(new Pytanie("tesciowa_chce",
+            "Czego ona tak naprawdę chce na święta?",
+            ["Keks z bakaliami",
+                          "Tabliczkę „Dom jest tam, gdzie serce”",
+                          "Sweterek na drutach dla swojego pieska",
+                          "Jeden z tych dziwnych plakatów z dziećmi przebranymi za dorosłych"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Pytanie - tesciowa i keks"
+    when
+        Odpowiedz( pytanie == "tesciowa_chce", wartosc == "Keks z bakaliami" )
+        not Odpowiedz( pytanie == "tesciowa_dalej" )
+    then
+        insert(new Pytanie("tesciowa_dalej",
+            "Próbowałeś kiedyś keksu? Nikt tego nie lubi. To co robisz?",
+            ["Zapomnij na chwilę o tym, czego ona chce…",
+                          "Lepiej myśl dalej… Nadal jest zła, że zepsułeś jej zeszłe święta"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Pytanie - tesciowa i tabliczka"
+    when
+        Odpowiedz( pytanie == "tesciowa_chce", wartosc == "Tabliczkę „Dom jest tam, gdzie serce”" )
+        not Odpowiedz( pytanie == "tesciowa_dalej" )
+    then
+        insert(new Pytanie("tesciowa_dalej",
+            "Jakby jeszcze miała ich za mało… To co robisz?",
+            ["Zapomnij na chwilę o tym, czego ona chce…",
+                          "Lepiej myśl dalej… Nadal jest zła, że zepsułeś jej zeszłe święta"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Pytanie - tesciowa i sweterek"
+    when
+        Odpowiedz( pytanie == "tesciowa_chce", wartosc == "Sweterek na drutach dla swojego pieska" )
+        not Odpowiedz( pytanie == "tesciowa_dalej" )
+    then
+        insert(new Pytanie("tesciowa_dalej",
+            "Oboje wiemy, jak bardzo nie znosisz robionych na drutach swetrów. I małych piesków. I psów w ubrankach. To co robisz?",
+            ["Zapomnij na chwilę o tym, czego ona chce…",
+                          "Lepiej myśl dalej… Nadal jest zła, że zepsułeś jej zeszłe święta"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Pytanie - tesciowa i plakat"
+    when
+        Odpowiedz( pytanie == "tesciowa_chce", wartosc == "Jeden z tych dziwnych plakatów z dziećmi przebranymi za dorosłych" )
+        not Odpowiedz( pytanie == "tesciowa_dalej" )
+    then
+        insert(new Pytanie("tesciowa_dalej",
+            "Naprawdę chcesz znosić te dziwne spojrzenia przy kasie, kiedy będziesz to kupował? To co robisz?",
+            ["Zapomnij na chwilę o tym, czego ona chce…",
+                          "Lepiej myśl dalej… Nadal jest zła, że zepsułeś jej zeszłe święta"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - tesciowa"
+    when
+        Odpowiedz( pytanie == "tesciowa_dalej", wartosc == "Zapomnij na chwilę o tym, czego ona chce…" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "AHA! Kup jej prezent, którego nie będziesz się wstydził - na przykład Holiday 4-Pack."));
+end
+
+// ---------------- siostra ----------------
+
+rule "Prezent - starsza siostra"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Siostra" )
+        Odpowiedz( pytanie == "rodzenstwo", wartosc == "Starsze" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Ta kobieta pewnie zmieniała ci pieluchy, kiedy byłeś niemowlakiem. Masz u niej OGROMNY dług. Kup jej Holiday 4-Pack."));
+end
+
+rule "Pytanie - czy byla rozpieszczana"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Siostra" )
+        Odpowiedz( pytanie == "rodzenstwo", wartosc == "Młodsze" )
+        not Odpowiedz( pytanie == "rozpieszczona" )
+    then
+        insert(new Pytanie("rozpieszczona",
+            "Była rozpieszczana jako dziecko?",
+            ["Nie, była urocza!",
+                          "Dostawała wszystko, czego chciała. Na jedne święta dostała kucyka, a ja najwyżej paczkę nowych skarpetek"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Pytanie - wciaz to rozpamietujesz"
+    when
+        Odpowiedz( pytanie == "rozpieszczona", wartosc == "Dostawała wszystko, czego chciała. Na jedne święta dostała kucyka, a ja najwyżej paczkę nowych skarpetek" )
+        not Odpowiedz( pytanie == "rozpamietujesz" )
+    then
+        insert(new Pytanie("rozpamietujesz",
+            "Ciągle to rozpamiętujesz?",
+            ["No tak… ten kucyk dalej nie daje mi spokoju",
+                          "Czas zacząć od nowa. Święta to czas dawania i wybaczania!"],
+            TypPytania.JEDNOKROTNY));
+end
+
+// na schemacie strzalka wraca do pytania o rozpieszczanie
+rule "Siostra - wracamy do pytania o rozpieszczanie"
+    when
+        $r : Odpowiedz( pytanie == "rozpamietujesz", wartosc == "No tak… ten kucyk dalej nie daje mi spokoju" )
+        $s : Odpowiedz( pytanie == "rozpieszczona" )
+    then
+        delete($r);
+        delete($s);
+end
+
+rule "Prezent - mlodsza siostra"
+    when
+        ( Odpowiedz( pytanie == "rozpieszczona", wartosc == "Nie, była urocza!" )
+          or Odpowiedz( pytanie == "rozpamietujesz", wartosc == "Czas zacząć od nowa. Święta to czas dawania i wybaczania!" ) )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Już nie możesz się doczekać, aż jej twarz się rozpromieni, kiedy otworzy Holiday 4-Pack. Pomyśl tylko o wspomnieniach, które razem stworzycie."));
+end
+
+// ---------------- wspolpracowniczka ----------------
+
+rule "Pytanie - czy wiesz cos o niej"
+    when
+        Odpowiedz( pytanie == "kim_jest", wartosc == "Współpracowniczka" )
+        not Odpowiedz( pytanie == "wiesz_cos" )
+    then
+        insert(new Pytanie("wiesz_cos",
+            "Wiesz o tej osobie cokolwiek?",
+            ["Chyba ma kota", "Nie. Wylosowałem ją na Mikołajki"],
+            TypPytania.JEDNOKROTNY));
+end
+
+rule "Prezent - wspolpracowniczka z kotem"
+    when
+        Odpowiedz( pytanie == "wiesz_cos", wartosc == "Chyba ma kota" )
+    then
+        insert(new Prezent("Holiday 4-Pack (zamiast zabawki dla kota)",
+            "Mógłbyś kupić jej zabawkę dla kota… tylko że wtedy będzie wiedziała, że uważasz ją za zwariowaną kociarę. Holiday 4-Pack jest bezpieczniejszy."));
+end
+
+rule "Prezent - mikolajki"
+    when
+        Odpowiedz( pytanie == "wiesz_cos", wartosc == "Nie. Wylosowałem ją na Mikołajki" )
+    then
+        insert(new Prezent("Holiday 4-Pack",
+            "Kup jej Holiday 4-Pack. Z tym nigdy się nie pomylisz."));
+end
