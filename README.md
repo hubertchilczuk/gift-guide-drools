@@ -54,5 +54,5 @@ Ciekawsze miejsca ze schematu:
 
 ## Autorzy
 
-- Hubert Chilczuk ([hubertchilczuk](https://github.com/hubertchilczuk))
-- [Luk4s30](https://github.com/Luk4s30)
+- Hubert Chilczuk 164172
+- Łukasz Majchrzak 164088
